@@ -1,0 +1,108 @@
+{
+  "name": "moebius-vscode",
+  "displayName": "Moebius ANSI Editor",
+  "description": "Edit ANSI / ASCII art (.ans, .bin, .xb, .nfo, .diz) inside VS Code, powered by a fork of Moebius.",
+  "version": "0.0.6",
+  "publisher": "local",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "moebius.ansiEditor",
+        "displayName": "Moebius ANSI Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.ans"
+          },
+          {
+            "filenamePattern": "*.ANS"
+          },
+          {
+            "filenamePattern": "*.nfo"
+          },
+          {
+            "filenamePattern": "*.NFO"
+          },
+          {
+            "filenamePattern": "*.diz"
+          },
+          {
+            "filenamePattern": "*.DIZ"
+          },
+          {
+            "filenamePattern": "*.asc"
+          },
+          {
+            "filenamePattern": "*.xb"
+          },
+          {
+            "filenamePattern": "*.XB"
+          },
+          {
+            "filenamePattern": "*.adf"
+          },
+          {
+            "filenamePattern": "*.idf"
+          },
+          {
+            "filenamePattern": "*.tnd"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "moebius.ansiEditor.bin",
+        "displayName": "Moebius ANSI Editor (.bin)",
+        "selector": [
+          {
+            "filenamePattern": "*.bin"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "moebius.openWith",
+        "title": "Open With Moebius ANSI Editor",
+        "category": "Moebius"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "moebius.openWith",
+          "when": "resourceExtname == .bin",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "bash scripts/package-vsix.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "esbuild-wasm": "^0.20.2",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "path-browserify": "^1.0.1",
+    "upng-js": "^2.1.0"
+  }
+}

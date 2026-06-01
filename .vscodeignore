@@ -1,0 +1,18 @@
+# Source and build inputs are bundled into dist/ by esbuild; exclude the rest.
+src/**
+vendor/**
+node_modules/**
+.vscode/**
+*.map
+esbuild.js
+tsconfig.json
+.gitignore
+**/*.ts
+!dist/**
+dist/*.map
+samples/**
+.github/**
+scripts/**
+*.vsix
+.vsix-stage/**
+README.md.bak

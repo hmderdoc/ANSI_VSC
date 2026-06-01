@@ -1,0 +1,360 @@
+:root {
+  color-scheme: light dark;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--vscode-font-family);
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+
+/* app shell: contextual top panel, body (left | center | right), status bar */
+#moebius-root.m-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.m-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
+}
+.m-main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+.m-left {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.5rem;
+  border-right: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
+}
+.m-center {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.75rem;
+}
+.m-right {
+  flex: 0 0 auto;
+  width: 240px;
+  overflow: auto;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border-left: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
+}
+
+/* current colour pair: fg square overlapping bg square */
+.m-current-colors {
+  position: relative;
+  width: 42px;
+  height: 42px;
+}
+.m-cc-bg,
+.m-cc-fg {
+  position: absolute;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.5));
+  border-radius: 2px;
+  width: 26px;
+  height: 26px;
+}
+.m-cc-bg {
+  right: 0;
+  bottom: 0;
+}
+.m-cc-fg {
+  left: 0;
+  top: 0;
+}
+
+/* single palette: 2 columns x 8 rows */
+.m-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  gap: 2px;
+}
+.m-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+}
+.m-swatch.fg::after {
+  content: "f";
+  position: absolute;
+  top: -1px;
+  left: 1px;
+  font-size: 9px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.m-swatch.bg::before {
+  content: "b";
+  position: absolute;
+  bottom: -1px;
+  right: 1px;
+  font-size: 9px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+.m-sep {
+  width: 80%;
+  height: 1px;
+  background: var(--vscode-widget-border, rgba(128, 128, 128, 0.3));
+}
+.m-sep-v {
+  width: 1px;
+  align-self: stretch;
+  margin: 0 0.3rem;
+  background: var(--vscode-widget-border, rgba(128, 128, 128, 0.3));
+}
+
+/* tool icons */
+.m-tool {
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--vscode-foreground);
+  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.12));
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.m-tool:hover {
+  background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.28));
+}
+.m-tool.sel {
+  background: var(--vscode-focusBorder);
+  color: #fff;
+  border-color: var(--vscode-focusBorder);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+}
+
+/* contextual mode buttons in the top panel */
+.m-mode-btn {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.15));
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.m-mode-btn:hover {
+  background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.3));
+}
+.m-mode-btn.sel {
+  background: var(--vscode-focusBorder);
+  color: #fff;
+  border-color: var(--vscode-focusBorder);
+  font-weight: 600;
+}
+.m-mode-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.m-mode-group {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.m-char-swatch {
+  image-rendering: pixelated;
+  height: 22px;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.4));
+  border-radius: 2px;
+  cursor: pointer;
+  transform: scale(1);
+}
+.m-hint {
+  font-size: 0.8rem;
+  color: var(--vscode-descriptionForeground);
+}
+.m-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 0.3rem;
+}
+.m-stepper .m-mode-btn {
+  min-width: 22px;
+  text-align: center;
+}
+.m-stepper-val {
+  min-width: 2.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.m-tool-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground);
+}
+
+/* character picker popup */
+.m-picker-popup {
+  position: fixed;
+  top: 2.4rem;
+  left: 56px;
+  z-index: 20;
+  padding: 6px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.5));
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.m-picker {
+  image-rendering: pixelated;
+  cursor: pointer;
+  display: block;
+}
+
+/* editing canvas + overlay */
+.m-art-wrap {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.m-art {
+  display: block;
+  image-rendering: pixelated;
+  background: #000;
+}
+.m-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+
+/* resize dialog */
+.m-dialog {
+  position: fixed;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.5));
+  border-radius: 5px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+}
+.m-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+.m-num-input {
+  width: 5rem;
+  padding: 0.2rem 0.35rem;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.5)));
+  border-radius: 3px;
+}
+.m-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+/* preview pane */
+.m-preview-full {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+}
+
+/* status bar */
+.m-statusbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  color: var(--vscode-descriptionForeground);
+  border-top: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
+}
+.m-status-left {
+  display: flex;
+  gap: 1rem;
+}
+.m-status-right {
+  display: flex;
+  gap: 1rem;
+}
+.m-status-toggle {
+  cursor: pointer;
+}
+.m-status-toggle:hover {
+  color: var(--vscode-foreground);
+  text-decoration: underline;
+}
+
+/* fallback (non-rendered) summary panel */
+.m-panel {
+  padding: 1.5rem;
+  max-width: 720px;
+}
+.m-panel h1 {
+  font-size: 1.2rem;
+  margin: 0 0 0.25rem;
+}
+.m-status {
+  color: var(--vscode-descriptionForeground);
+  margin: 0 0 1rem;
+}
+.m-panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+.m-panel dt {
+  color: var(--vscode-descriptionForeground);
+}
+.m-label {
+  color: var(--vscode-descriptionForeground);
+  margin: 0 0 0.25rem;
+}
+.m-hex {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.85rem;
+  background: var(--vscode-textCodeBlock-background);
+  padding: 0.75rem;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

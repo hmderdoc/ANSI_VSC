@@ -1,0 +1,53 @@
+name: Release
+
+# Tag a version to cut a release:
+#   npm version patch        # bumps package.json + creates a git tag vX.Y.Z
+#   git push --follow-tags
+# This builds the .vsix and attaches it to a GitHub Release for that tag.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # needed to create the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Verify tag matches package.json version
+        run: |
+          PKG="$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$PKG" != "$TAG" ]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' does not match package.json version '$PKG'. Bump package.json (e.g. 'npm version $TAG') and re-tag."
+            exit 1
+          fi
+
+      - run: npm run typecheck
+
+      - name: Package VSIX
+        run: npm run package
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.vsix"
+          generate_release_notes: true
+          body: |
+            Moebius ANSI Editor for VS Code — ${{ github.ref_name }}
+
+            **Install:** download the `.vsix` below, then in VS Code:
+            Extensions view → ··· menu → **Install from VSIX…** → pick the file → Reload.
+            (For a Remote-SSH workspace, install it on the remote host.)
