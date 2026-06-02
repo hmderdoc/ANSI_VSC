@@ -2,7 +2,7 @@
   "name": "moebius-vscode",
   "displayName": "Moebius ANSI Editor",
   "description": "Edit ANSI / ASCII art (.ans, .bin, .xb, .nfo, .diz) inside VS Code, powered by a fork of Moebius.",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "publisher": "local",
   "license": "Apache-2.0",
   "engines": {
@@ -40,6 +40,15 @@
           },
           {
             "filenamePattern": "*.asc"
+          },
+          {
+            "filenamePattern": "*.ASC"
+          },
+          {
+            "filenamePattern": "*.msg"
+          },
+          {
+            "filenamePattern": "*.MSG"
           },
           {
             "filenamePattern": "*.xb"

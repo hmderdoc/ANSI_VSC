@@ -208,7 +208,8 @@ export class MoebiusEditorProvider
     const destination = await vscode.window.showSaveDialog({
       defaultUri: vscode.Uri.joinPath(dir, `${base}.ans`),
       filters: {
-        "ANSI art": ["ans", "asc", "diz", "nfo"],
+        "ANSI art": ["ans", "diz", "nfo"],
+        "Synchronet Ctrl-A": ["asc", "msg"],
         "Binary Text": ["bin"],
         XBin: ["xb"],
       },

@@ -42,6 +42,7 @@ import {
   type Pt,
 } from "./tools";
 import { getHalfBlock, setHalfBlock, type At, type Change } from "./halfblock";
+import { looksLikeCtrlA, ctrlaToAnsi, ansiToCtrla } from "./ctrla";
 
 declare function acquireVsCodeApi(): {
   postMessage(msg: WebviewToHost): void;
@@ -127,6 +128,7 @@ let ext = "";
 let fileName = "";
 let columnsHint: number | undefined;
 let writeSauce = true; // write a SAUCE record on save (required for .bin/.xb to reload at the right size)
+let isCtrlA = false; // file is Synchronet Ctrl-A encoded (.asc/.msg)
 
 let doc: RenderDoc | null = null;
 let font: MoebiusFont | null = null;
@@ -216,14 +218,22 @@ async function renderDocument(msg: InitMsg) {
   dragStart = dragCur = lastPoint = null;
   cursor.x = cursor.y = 0;
   writeSauce = true;
+  // Detect Synchronet Ctrl-A (not for the binary formats .bin/.xb, whose raw
+  // bytes can contain 0x01).
+  isCtrlA = ext !== ".bin" && ext !== ".xb" && looksLikeCtrlA(currentBytes);
   try {
     // .bin has no header: parse it ourselves (reads SAUCE dimensions directly
-    // with plain byte math, independent of read_bytes/Buffer). Other formats go
-    // through Moebius's read_bytes.
-    const parsed: RenderDoc =
-      ext === ".bin"
-        ? parseBinDoc(currentBytes, columnsHint)
-        : (read_bytes(Buffer.from(currentBytes), msg.fileName) as unknown as RenderDoc);
+    // with plain byte math). Ctrl-A files are translated to ANSI first. Other
+    // formats go through Moebius's read_bytes.
+    let parsed: RenderDoc;
+    if (ext === ".bin") {
+      parsed = parseBinDoc(currentBytes, columnsHint);
+    } else if (isCtrlA) {
+      const ansi = ctrlaToAnsi(currentBytes);
+      parsed = read_bytes(Buffer.from(ansi), "ctrl-a.ans") as unknown as RenderDoc;
+    } else {
+      parsed = read_bytes(Buffer.from(currentBytes), msg.fileName) as unknown as RenderDoc;
+    }
     if (!parsed.font_bytes) {
       parsed.font_bytes =
         fontBytes(fontRelPath(parsed.font_name)) ?? fontBytes("ibm/CP437.F16") ?? undefined;
@@ -1426,6 +1436,11 @@ function refreshStatus() {
   sauce.title =
     "Write SAUCE metadata on save (.bin/.xb need it to reload at the right size)";
   const right = el("div", "m-status-right");
+  if (isCtrlA) {
+    const tag = span("", "Ctrl-A");
+    tag.title = "Synchronet Ctrl-A encoded; saves back as Ctrl-A";
+    right.append(tag);
+  }
   right.append(
     name,
     sauce,
@@ -1552,6 +1567,21 @@ function serialize(format?: string): Uint8Array {
   }
   const ownExt = (ext || ".ans").toLowerCase();
   const fmt = (format || ownExt).toLowerCase();
+
+  // Synchronet Ctrl-A: encode as ANSI (no SAUCE), then translate to Ctrl-A.
+  if (fmt === ".asc" || fmt === ".msg") {
+    const ansiOut = encode_as_ansi(doc, true, {});
+    const ansiBytes =
+      ansiOut instanceof Uint8Array
+        ? ansiOut
+        : new Uint8Array(ansiOut.buffer, ansiOut.byteOffset, ansiOut.byteLength);
+    const ctrla = ansiToCtrla(ansiBytes);
+    if (fmt === ownExt) {
+      currentBytes = ctrla;
+    }
+    return ctrla;
+  }
+
   // Write SAUCE unless the user turned it off. .bin/.xb store their dimensions
   // ONLY in SAUCE, so without it they reload at the wrong width.
   const noSauce = !writeSauce;
